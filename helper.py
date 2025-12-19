@@ -14,6 +14,15 @@ def apply_sorting(rows,params:dict):
     if not sort_key:
         return rows
     order = params.get('_order','asc').lower()
+    reverse = order=='desc'
+    try:
+        return sorted(
+            rows,
+            key = lambda row: row.get(sort_key),
+            reverse=reverse
+        )
+    except Exception:
+        return rows
 
 def apply_pagination(rows,params: dict):
     try:

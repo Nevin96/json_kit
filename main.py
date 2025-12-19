@@ -1,7 +1,7 @@
 from fastapi import FastAPI,HTTPException,Request
 from engine import InMemoryDB
 from threading import Lock
-from helper import apply_filters,apply_pagination
+from helper import apply_filters,apply_pagination,apply_sorting
 
 
 app = FastAPI(title='JNOK - JSON API tool kit')
@@ -13,6 +13,7 @@ def get_all(resource: str,request: Request):
     if data is None:
         raise HTTPException(status_code=404,detail='resource not found!')
     data = apply_filters(data,request.query_params)
+    data = apply_sorting(data,request.query_params)
     data = apply_pagination(data,request.query_params)
     return data
 
