@@ -57,4 +57,7 @@ class InMemoryDB:
                     self.save()
                     return True
             return False
-        
+    def reload(self):
+        with self.lock:
+            with open(self.path,'r') as f:
+                self.data = json.load(f)

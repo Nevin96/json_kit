@@ -1,11 +1,23 @@
 from fastapi import FastAPI,HTTPException,Request
 from engine import InMemoryDB
-from threading import Lock
-from helper import apply_filters,apply_pagination,apply_sorting
+from contextlib import asynccontextmanager
+import threading
+from helper import apply_filters,apply_pagination,apply_sorting,apply_expand,apply_fields
+from watcher import watch_db
 
 
-app = FastAPI(title='JNOK - JSON API tool kit')
 db = InMemoryDB('db.json')
+@asynccontextmanager
+async def lifespan(app:FastAPI):
+    thread = threading.Thread(
+        target=watch_db,
+        args=(db,db.path),
+        daemon=True
+    )
+    thread.start()
+    yield
+
+app = FastAPI(title='JNOK - JSON API tool kit',lifespan=lifespan)
 
 @app.get("/{resource}")
 def get_all(resource: str,request: Request):
@@ -14,6 +26,8 @@ def get_all(resource: str,request: Request):
         raise HTTPException(status_code=404,detail='resource not found!')
     data = apply_filters(data,request.query_params)
     data = apply_sorting(data,request.query_params)
+    data = apply_expand(data,db,request.query_params)
+    data = apply_fields(data,request.query_params)
     data = apply_pagination(data,request.query_params)
     return data
 
