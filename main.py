@@ -6,7 +6,10 @@ from helper import apply_filters,apply_pagination,apply_sorting,apply_expand,app
 from watcher import watch_db
 
 
-db = InMemoryDB('db.json')
+db = None
+def set_db(db_instance):
+    global db
+    db = db_instance
 @asynccontextmanager
 async def lifespan(app:FastAPI):
     thread = threading.Thread(
